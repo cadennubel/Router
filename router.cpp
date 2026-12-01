@@ -34,7 +34,7 @@ struct Route {
 
 using RouteTable = std::vector<Route>;
 
-// Dotted decimal -> 32-bit.  "138.67.1.2" -> 0x8A430102
+// Dotted decimal -> 32-bit.  
 uint32_t dotTo32(const std::string& dotted)
 {
     std::smatch m;
@@ -51,7 +51,7 @@ uint32_t dotTo32(const std::string& dotted)
     return (a << 24) | (b << 16) | (c << 8) | d;
 }
 
-// 32-bit -> dotted decimal.  0x8A430102 -> "138.67.1.2"
+// 32-bit -> dotted decimal.  
 std::string u32ToDot(uint32_t ip)
 {
     std::string result;
@@ -63,8 +63,7 @@ std::string u32ToDot(uint32_t ip)
     return result;
 }
 
-// Prefix length -> netmask.  24 -> 0xFFFFFF00. /0 is handled separately
-// because shifting a 32-bit value by 32 is undefined behavior.
+// Prefix length -> netmask.  
 uint32_t prefixToMask(int prefixLen)
 {
     if (prefixLen == 0) return 0;
@@ -133,7 +132,7 @@ void dump(const RouteTable& table)
     }
 }
 
-
+//Find the shortest matching route
 int selectRoute(const RouteTable& table, uint32_t ip, bool localOnly)
 {
     int best = -1;
@@ -153,7 +152,7 @@ int selectRoute(const RouteTable& table, uint32_t ip, bool localOnly)
     return best;
 }
 
-
+//route the packet
 std::string routePacket(const RouteTable& table, uint32_t dest)
 {
     int best = selectRoute(table, dest, false);
@@ -175,16 +174,6 @@ std::string routePacket(const RouteTable& table, uint32_t dest)
     }
 
     return u32ToDot(dest) + ": " + interfaceName + " -> " + u32ToDot(nextHop);
-}
-
-// Print the command line usage message and exit.
-void usage(const char* prog)
-{
-    std::cerr << "Usage: " << prog
-              << " -c <config file> -r <route file>"
-              << " [-i <input file>] [-o <output file>] [-d <debug level 0-6>]"
-              << std::endl;
-    exit(EXIT_FAILURE);
 }
 
 // Parse arguments, build the routing table, then route each input address.
@@ -216,24 +205,25 @@ int main(int argc, char* argv[])
                 case 'd':
                     LOG_LEVEL = std::stoi(optarg);
                     if (LOG_LEVEL < 0 || LOG_LEVEL > 6) {
-                        std::cerr << "Debug level must be between 0 and 6" << std::endl;
-                        usage(argv[0]);
+                        FATAL << "Debug level must be between 0 and 6" << ENDL;
+                        exit(EXIT_FAILURE);
                     }
                     break;
                 case '?':
                 default:
-                    usage(argv[0]);
+                    FATAL << "Unknown command line option" << ENDL;
+                    exit(EXIT_FAILURE);
             }
         }
     }
     catch (std::exception& e) {
         FATAL << "Invalid command line arguments: " << e.what() << ENDL;
-        usage(argv[0]);
+        exit(EXIT_FAILURE);
     }
 
     if (configFile.empty() || routeFile.empty()) {
         FATAL << "-c <config file> and -r <route file> are both required" << ENDL;
-        usage(argv[0]);
+        exit(EXIT_FAILURE);
     }
 
     RouteTable table;
