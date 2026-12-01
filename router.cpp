@@ -190,6 +190,8 @@ void usage(const char* prog)
 // Parse arguments, build the routing table, then route each input address.
 int main(int argc, char* argv[])
 {
+    LOG_LEVEL = 4;
+
     std::string configFile;
     std::string routeFile;
     std::string inputFile;
